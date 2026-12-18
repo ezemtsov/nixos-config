@@ -12,7 +12,7 @@ let
       });
     config = ./emacs/init.el;
     extraEmacsPackages = epkgs: with epkgs; [
-      config.programs.ewm.ewmPackage
+      config.programs.ewm.package
       treesit-grammars.with-all-grammars
     ] ++ (with epkgs.melpaPackages; [
       vterm
@@ -77,6 +77,15 @@ in
     enable = true;
     systemd.enable = true;
     systemd.restartIfChanged = true;
+    # quickshell-mirror/quickshell#1603, branch wm-projection-late-screens
+    quickshell.package = let
+      src = pkgs.fetchFromGitHub {
+        owner = "ezemtsov";
+        repo = "quickshell";
+        rev = "d5ff8c42d481a60775c592a1cbd7b5c97a7334d9";
+        hash = "sha256-bxDPNq4cEb2xs6hz+asbyzMYZnulVd0/f2T/11GVAM0=";
+      };
+    in pkgs.callPackage "${src}/default.nix" { gitRev = src.rev; };
   };
 
   # Manoloide's paintings as the wallpaper; the DMS lock screen reads the dump
@@ -172,7 +181,7 @@ in
     alias e="emacsclient"
     set fish_greeting ""
     source (find '${pkgs.emacsPackages.vterm}' -name 'emacs-vterm.fish')
-    source ${config.programs.ewm.ewmPackage}/etc/emacs-ewm.fish
+    source ${config.programs.ewm.package}/etc/emacs-ewm.fish
   '';
 
   programs.direnv.enable = true;
