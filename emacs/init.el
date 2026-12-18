@@ -21,6 +21,8 @@
 
   (winner-mode t) ;; be able to undo window change
 
+  (pixel-scroll-precision-mode t) ;; smooth scrolling
+
   ;; New frames open on *scratch*, like new tabs
   (add-hook 'after-make-frame-functions (lambda (frame) (with-selected-frame frame (scratch-buffer))))
 
@@ -149,6 +151,14 @@ With argument, do this that many times."
   :init
   (vertico-mode))
 
+(use-package vertico-posframe
+  :ensure t
+  :custom
+  (vertico-posframe-width 100)
+  (vertico-posframe-height 11)
+  :init
+  (vertico-posframe-mode))
+
 (use-package desktop
   :init (desktop-save-mode 1)
   :hook (magit-mode . desktop-save-buffer-as-bookmark)
@@ -189,17 +199,9 @@ With argument, do this that many times."
             :items ,(lambda ()
                       (mapcar #'car (ewm-list-xdg-apps)))
             :action ,#'ewm-launch-xdg-command))
-
-  (defvar consult-source-current-buffer
-    (list :name "Current"
-          :category 'buffer
-          :action   #'consult--buffer-action
-          :items    (lambda () (list (buffer-name (window-buffer (minibuffer-selected-window)))))))
-
   :custom
   (consult-buffer-sources
-   '(consult-source-current-buffer
-     consult-source-buffer
+   '(consult-source-buffer
      consult-source-hidden-buffer
      consult-source-modified-buffer
      consult-source-recent-file
@@ -207,7 +209,11 @@ With argument, do this that many times."
   :bind
   ("C-s" . consult-line)
   ("C-x b" . consult-buffer)
-  (:map project-prefix-map ("s" . consult-ripgrep)))
+  (:map project-prefix-map ("s" . consult-ripgrep))
+  :config
+  (consult-customize
+   consult-buffer
+   :preview-key '("<down>" "<up>" "C-n" "C-p")))
 
 (use-package marginalia
   :ensure t
@@ -264,28 +270,10 @@ With argument, do this that many times."
   ("M-$" . jinx-correct)
   ("C-M-$" . jinx-languages))
 
-(use-package ultra-scroll
-  :ensure t
-  :config
-  (ultra-scroll-mode t))
-
 (use-package pdf-tools
   :ensure t
   :defer t
   :init (pdf-loader-install))
-
-(use-package tab-bar
-  :config
-  (tab-bar-mode 1)
-  (tab-bar-history-mode t)
-  :custom
-  (tab-bar-show nil)
-  (tab-bar-new-tab-choice
-   (lambda () (get-buffer-create "*scratch*"))))
-
-;;-----------------------------------------------------------
-;; EWM Configuration
-;;-----------------------------------------------------------
 
 (use-package ewm
   ;; Load at init so the compositor starts before the rest of the file.
@@ -335,7 +323,8 @@ With argument, do this that many times."
      ("DP-2" :width 3840 :height 1440 :scale 1.0 :refresh 100)
      ("DP-6" :width 3840 :height 2160 :scale 1.25 :refresh 120)
      ("Dell Inc. DELL P2725HE 87Z8C84" :width 1920 :height 1080 :scale 1.0 :transform 1)
-     ("Dell Inc. DELL S2725QC JN0L464" :width 3840 :height 2160 :scale 1.5 :refresh 120)))
+     ("Dell Inc. DELL S2725QC JN0L464" :width 3840 :height 2160 :scale 1.5 :refresh 120)
+     ("Lenovo Group Limited LEN P27h-10 0x30565243" :width 2560 :height 1440 :scale 1.25)))
   (ewm-focus-follows-mouse t)
   (ewm-idle 300)
   (ewm-cursor-hide-when-typing nil)
